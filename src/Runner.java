@@ -1,12 +1,16 @@
+
 import java.util.concurrent.ThreadLocalRandom;
 
-public class Runner implements Runnable{
-    private MySemaphore semaphore;
-    private int label;
+public class Runner implements Runnable {
 
-    public Runner(MySemaphore semaphore, int label) {
+    private final MySemaphore semaphore;
+    private final int label;
+    private final int permits;
+
+    public Runner(MySemaphore semaphore, int label, int permits) {
         this.semaphore = semaphore;
         this.label = label;
+        this.permits = permits;
     }
 
     @Override
@@ -14,10 +18,10 @@ public class Runner implements Runnable{
         int r = 0;
         boolean acquired = false;
 
-        System.out.println("thread " + label +  " start");
+        System.out.println("thread " + label + " start");
 
         try {
-            semaphore.enter();
+            semaphore.acquire(permits);
             acquired = true;
 
             System.out.println("thread " + label + " is working");
@@ -29,10 +33,14 @@ public class Runner implements Runnable{
             }
 
             System.out.println("thread " + label + " has ended work");
+
         } catch (InterruptedException e) {
-            throw new RuntimeException(e);
+            Thread.currentThread().interrupt();
+
         } finally {
-            if (acquired) semaphore.leave();
+            if (acquired) {
+                semaphore.release(permits);
+            }
         }
 
         System.out.println("thread " + label + " end " + r);

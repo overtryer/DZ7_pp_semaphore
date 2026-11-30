@@ -1,33 +1,27 @@
+
 public class MySemaphore {
+
     private final int curMax;
-    private int cur;
+    private int cur = 0;
+
     private final Object lock = new Object();
 
     public MySemaphore(int curMax) {
         this.curMax = curMax;
     }
 
-    public void enter() {
+    public void acquire(int n) throws InterruptedException {
         synchronized (lock) {
-            while (cur >= curMax) {
-                try {
-                    lock.wait();
-                } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
-                }
+            while (cur + n > curMax) {
+                lock.wait();
             }
-            cur++;
+            cur += n;
         }
     }
 
-    public void leave() {
+    public void release(int n) {
         synchronized (lock) {
-            if (cur <= 0) {
-                throw new IllegalStateException(
-                        "Нельзя освободить разрешение"
-                );
-            }
-            cur--;
+            cur -= n;
             lock.notifyAll();
         }
     }

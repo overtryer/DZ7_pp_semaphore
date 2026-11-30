@@ -1,14 +1,21 @@
+
 public class Main {
+
+    private static final int threadsNum = 60;
+    private static final int maxPermits = 3;
 
     public static void main(String[] args) throws InterruptedException {
 
-        MySemaphore semaphore = new MySemaphore(3);
+        MySemaphore semaphore = new MySemaphore(maxPermits);
 
-        int threadsNum = 60;
         Thread[] threads = new Thread[threadsNum];
 
         for (int i = 0; i < threadsNum; i++) {
-            threads[i] = new Thread(new Runner(semaphore, i));
+            int permits = 1;
+
+            threads[i] = new Thread(
+                    new Runner(semaphore, i, permits)
+            );
         }
 
         for (int i = 0; i < threadsNum; i++) {
@@ -21,5 +28,4 @@ public class Main {
 
         System.out.println("all threads finished");
     }
-
 }
